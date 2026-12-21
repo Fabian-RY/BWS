@@ -1,6 +1,7 @@
 from django.urls import include, path, re_path
 from rest_framework.routers import DefaultRouter
 from api import views
+from api import validation_json_parser as vjp
 from django.conf import settings
 import debug_toolbar
 
@@ -137,6 +138,17 @@ urlpatterns = [
         r"^nmr/(?P<pdb_id>\d[a-zA-Z]\w{2})/$",
         views.NMRViewSetByPDB.as_view({"get": "list"}),
     ),
+    # Validation endpoints from local validation JSON files (ported from VS project)
+    path("VS/coverage/<str:pdbId>", vjp.CoverageViewSet.as_view()),
+    path("VS/molprobity/<str:pdbId>", vjp.MolprobityView.as_view()),
+    path("VS/allres/<str:pdbId>/<str:chain>", vjp.AllRes.as_view()),
+    path("VS/locres/<str:pdbId>/<str:chain>", vjp.AllRes.as_view()),
+    re_path(r"^VS/all/(?P<pdbId>[^/]+)/(?P<chain>[^/]+)/?$", vjp.PdbAnnotFromMap.as_view()),
+    re_path(r"^VS/deepres/(?P<pdbId>[^/]+)/(?P<chain>[^/]+)/?$", vjp.DeepResView.as_view()),
+    re_path(r"^VS/monores/(?P<pdbId>[^/]+)/(?P<chain>[^/]+)/?$", vjp.MonoResView.as_view()),
+    re_path(r"^VS/blocres/(?P<pdbId>[^/]+)/(?P<chain>[^/]+)/?$", vjp.BlocResView.as_view()),
+    re_path(r"^VS/fscq/(?P<pdbId>[^/]+)/(?P<chain>[^/]+)/?$", vjp.FscQView.as_view()),
+    re_path(r"^VS/mapq/(?P<pdbId>[^/]+)/(?P<chain>[^/]+)/?$", vjp.MapQView.as_view()),
 ]
 
 
